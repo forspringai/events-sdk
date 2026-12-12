@@ -105,9 +105,9 @@ describe("validate: the security read of 2026-11-23", () => {
 describe("m365.mail.received (0.2.0)", () => {
   const ref = { ref: "r1.x.1.sig", expires: "2026-12-07T12:00:00Z" };
   const mail = (data: Record<string, unknown> = {}) => ({
-    id: "m365:noon:abc", time: "2026-11-23T12:00:00Z", org: "noon", source: "connector:m365", type: "m365.mail.received",
+    id: "m365:acme:abc", time: "2026-11-23T12:00:00Z", org: "acme", source: "connector:m365", type: "m365.mail.received",
     subject: "m365:mail/abc", actor: { kind: "system" as const, id: null }, cause: null,
-    data: { mailbox: "orders@nooncph.dk", from_address: "noreply@officeguru.com", from_domain: "officeguru.com", has_attachment: true, subject: "Ordrer for 24-11-2026", received_at: "2026-11-23T12:00:00Z", message_id_hash: "abc", attachments: [{ name: "production-list-20261124.csv", size: 1200, sha256: "a".repeat(64), ref }, { name: "big.pdf", size: 30_000_000, sha256: null, ref: null }], body: ref, ...data },
+    data: { mailbox: "orders@acmekitchen.example", from_address: "noreply@mailvendor.example", from_domain: "mailvendor.example", has_attachment: true, subject: "Ordrer for 24-11-2026", received_at: "2026-11-23T12:00:00Z", message_id_hash: "abc", attachments: [{ name: "production-list-20261124.csv", size: 1200, sha256: "a".repeat(64), ref }, { name: "big.pdf", size: 30_000_000, sha256: null, ref: null }], body: ref, ...data },
   });
   it("accepts a mail with refs, and an oversized attachment listed without content", () => {
     expect(reason(mail())).toBe("ok");
@@ -125,9 +125,9 @@ describe("m365.mail.received (0.2.0)", () => {
 describe("mail.received (0.3.0)", () => {
   const ref = { ref: "r1.x.1.sig", expires: "2026-12-07T12:00:00Z" };
   const mail = (data: Record<string, unknown> = {}) => ({
-    id: "mail-in:noon:abc", time: "2026-11-23T12:00:00Z", org: "noon", source: "mail-in", type: "mail.received",
+    id: "mail-in:acme:abc", time: "2026-11-23T12:00:00Z", org: "acme", source: "mail-in", type: "mail.received",
     subject: "mail-in:mail/abc", actor: { kind: "system" as const, id: null }, cause: null,
-    data: { address: "orders.noon@in.forspring.ai", from_address: "noreply@officeguru.com", from_domain: "officeguru.com", has_attachment: true, attachment_count: 1, received_at: "2026-11-23T12:00:00Z", message_id_hash: "abc", subject: ref, body: ref, eml: ref, attachments: ref, ...data },
+    data: { address: "orders.acme@in.forspring.ai", from_address: "noreply@mailvendor.example", from_domain: "mailvendor.example", has_attachment: true, attachment_count: 1, received_at: "2026-11-23T12:00:00Z", message_id_hash: "abc", subject: ref, body: ref, eml: ref, attachments: ref, ...data },
   });
   it("accepts a mail whose contents are all refs", () => {
     expect(reason(mail())).toBe("ok");
