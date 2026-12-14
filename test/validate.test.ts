@@ -16,7 +16,10 @@ describe("validate", () => {
     expect(validate({ ...base, id: "a1", source: "appspring", type: "appspring.record.changed", data: { object: "o", id: "1", change: "transitioned", from: "a", to: "b", fieldNames: ["x"] } })).toEqual({ ok: true });
     expect(validate({ ...base, id: "a2", source: "appspring", type: "appspring.approval.decided", data: { object: "o", record: "1", action: "x", decision: "approved", request: "r" } })).toEqual({ ok: true });
     for (const type of ["dataspring.watch.fired", "dataspring.watch.cleared"])
-      expect(validate({ ...base, id: type, source: "dataspring", type, data: { watch: "w", metric: "m", value: 3, previous: null, level: "warn", window: "7d", grain: "day" } })).toEqual({ ok: true });
+      expect(validate({ ...base, id: type, source: "dataspring", type, data: { watch: "w", title: "Revenue", metric: "m", level: "warn", window: "7d", grain: "day", board_id: "b1", run_id: "r1", count: 2, link: "https://x.test/w", value: { ref: "dsref_1", expires: "2026-12-30T00:00:00Z" } } })).toEqual({ ok: true });
+    // The metric value in clear is refused: it would sit in the org-wide log.
+    for (const type of ["dataspring.watch.fired", "dataspring.watch.cleared"])
+      expect(validate({ ...base, id: type + "-v", source: "dataspring", type, data: { watch: "w", value: 3 } })).toMatchObject({ ok: false, reason: "private_value" });
   });
 
   it("looks types up", () => {
