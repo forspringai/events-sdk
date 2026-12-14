@@ -36,6 +36,11 @@ describe("validate", () => {
     ["bad actor kind", { actor: { kind: "alien", id: null } }],
     ["actor id number", { actor: { kind: "person", id: 3 } }],
     ["bad cause", { cause: {} }],
+    // Hub Opus read 14 Dec, fault 1: an extra key would be stored and delivered whole.
+    ["actor with an extra key", { actor: { kind: "person", id: null, email: "x@y.z" } }],
+    ["actor with a nested private value", { actor: { kind: "person", id: null, fields: { name: "Jane" } } }],
+    ["cause with an extra key", { cause: { key: "k", secret: "v" } }],
+    ["actor with an own __proto__ key", { actor: JSON.parse('{"kind":"person","id":null,"__proto__":{"x":1}}') }],
     ["cursor set by producer", { cursor: "1" }],
     ["data not an object", { data: [] }],
   ])("refuses %s", (_n, over) => expect(reason({ ...form(), ...over })).toBe("bad_envelope"));
