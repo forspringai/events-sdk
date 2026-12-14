@@ -84,6 +84,9 @@ export function validate(event: EventInput): Validation {
   if (typeof e.source !== "string") return fail("bad_envelope", "source must be a string");
   if (typeof e.subject !== "string" || e.subject.length === 0 || e.subject.length > 500 || CONTROL.test(e.subject)) return fail("bad_envelope", "subject must be 1-500 characters, no control characters");
   const actor = e.actor;
+  // Exactly {kind, id}: an extra key would be stored and delivered whole (hub read 14 Dec, fault 1), a way for a private value past the hub.
+  if (isObject(actor) && Object.keys(actor).some((k) => k !== "kind" && k !== "id")) return fail("bad_envelope", "actor must be exactly {kind, id}: no other key");
+  if (isObject(e.cause) && Object.keys(e.cause).some((k) => k !== "key")) return fail("bad_envelope", "cause must be exactly {key}: no other key");
   if (!isObject(actor) || !["person", "robot", "system"].includes(actor.kind as string) || !(actor.id === null || (typeof actor.id === "string" && actor.id.length <= 200 && !CONTROL.test(actor.id)))) {
     return fail("bad_envelope", "actor must be {kind: person|robot|system, id: string|null}");
   }
