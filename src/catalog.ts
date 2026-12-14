@@ -13,17 +13,27 @@ const privateRef = {
 
 const object = (properties: Record<string, unknown>, required: string[]) => ({ type: "object", properties, required, additionalProperties: false });
 
+// A DataSpring watch that fired or cleared (hub read 14 Dec, fault 8l7): ids and counts only. The metric's VALUE
+// and its previous value never travel in the org-wide log: each is an optional PrivateRef that resolves at DataSpring
+// for a reader who may see the metric. (Nothing publishes this type yet, so the earlier shape with `value` as a
+// required number is replaced, not versioned.)
 const watch = object(
   {
     watch: str,
-    metric: str,
-    value: { type: "number" },
-    previous: { type: ["number", "null"] },
-    level: str,
-    window: str,
-    grain: str,
+    title: optStr,
+    metric: optStr,
+    level: optStr,
+    window: optStr,
+    grain: optStr,
+    board_id: optStr,
+    run_id: optStr,
+    row: optStr,
+    count: { type: "integer", minimum: 0 },
+    link: { type: "string", maxLength: 2000 },
+    value: privateRef,
+    previous: privateRef,
   },
-  ["watch", "metric", "value", "level"],
+  ["watch"],
 );
 
 // A new mail in a connected Microsoft 365 mailbox (the m365-intake connector). The body and the attachments' contents
@@ -112,14 +122,14 @@ export const CATALOG: readonly EventType[] = [
     source: "dataspring",
     schema: watch,
     filterable: ["watch", "grain"],
-    private: [],
+    private: ["value", "previous"],
   },
   {
     type: "dataspring.watch.cleared",
     source: "dataspring",
     schema: watch,
     filterable: ["watch", "grain"],
-    private: [],
+    private: ["value", "previous"],
   },
   {
     type: "m365.mail.received",
